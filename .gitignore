@@ -1,0 +1,4 @@
+node_modules/
+public/audio/*.mp3
+!public/audio/.gitkeep
+history.json

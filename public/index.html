@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awaaz — Text ko Voice me Badlo</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #12151c; --panel: #1b2029; --panel-2: #232a35; --line: #2d3441;
+      --text: #edeef0; --text-dim: #9aa3b2; --amber: #f2a93b; --teal: #5ec9c0;
+      --error: #e6685f; --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 80px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .logo-mark { width: 50px; height: 50px; background: #4f46e5; border-radius: 12px; display: flex; justify-content: center; align-items: center; }
+    .logo-mark i { color: #fff; font-size: 24px; }
+    h1 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 2px; }
+    .stage { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; position: relative; overflow: hidden; }
+    label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 8px; font-weight: 500; }
+    textarea { width: 100%; min-height: 140px; resize: vertical; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; line-height: 1.5; padding: 14px 16px; outline: none; transition: border-color 0.15s ease; }
+    textarea:focus { border-color: var(--teal); }
+    .char-count { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: right; margin-top: 6px; }
+    .char-count.warn { color: var(--error); }
+    .row { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+    .field { flex: 1; min-width: 160px; }
+    select { width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: 'IBM Plex Sans', sans-serif; outline: none; cursor: pointer; }
+    select:focus { border-color: var(--teal); }
+    button.generate { margin-top: 20px; width: 100%; background: var(--amber); color: #1a1206; border: none; border-radius: 10px; padding: 15px 20px; font-size: 15px; font-weight: 700; font-family: 'Sora', sans-serif; cursor: pointer; transition: transform 0.1s ease, background 0.15s ease; }
+    button.generate:hover { background: #f6ba5c; }
+    button.generate:active { transform: scale(0.98); }
+    button.generate:disabled { background: var(--line); color: var(--text-dim); cursor: not-allowed; }
+    .status { margin-top: 14px; font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: var(--text-dim); min-height: 18px; }
+    .status.error { color: var(--error); }
+    .status.success { color: var(--teal); }
+    .result { display: none; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .result.show { display: block; }
+    audio { width: 100%; margin-bottom: 14px; border-radius: 8px; }
+    .download-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--teal); color: var(--teal); padding: 11px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; font-family: 'Sora', sans-serif; transition: background 0.15s ease; }
+    .download-btn:hover { background: rgba(94, 201, 192, 0.1); }
+    details { margin-top: 32px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+    summary { cursor: pointer; font-family: 'Sora', sans-serif; font-weight: 600; font-size: 14px; }
+    details p { color: var(--text-dim); font-size: 13.5px; line-height: 1.7; }
+
+    .history-section { margin-top: 32px; }
+    .history-toggle-btn { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius); padding: 16px 22px; font-family: 'Sora', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .history-toggle-btn:hover { border-color: var(--teal); }
+    #historyBox { display: none; margin-top: 14px; }
+    #historyBox.open { display: block; }
+    .history-item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .history-text { font-size: 14px; margin: 0 0 4px; color: var(--text); }
+    .history-meta { font-size: 11.5px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; margin: 0 0 10px; }
+    .history-item audio { margin-bottom: 10px; }
+    .delete-btn { background: transparent; border: 1px solid var(--error); color: var(--error); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Sora', sans-serif; }
+    .delete-btn:hover { background: rgba(230, 104, 95, 0.1); }
+    .empty-history { color: var(--text-dim); font-size: 13.5px; }
+
+    @media (max-width: 480px) { h1 { font-size: 19px; } .stage { padding: 20px; } .row { flex-direction: column; } }
+
+    .voice-ai { width: 120px; height: 120px; margin: 30px auto; position: relative; display: flex; justify-content: center; align-items: center; }
+    .orb { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #00d4ff, #6c63ff); box-shadow: 0 0 25px rgba(0, 212, 255, .5); }
+    .voice-ai i { position: absolute; color: #fff; font-size: 34px; z-index: 10; }
+    .ring { position: absolute; width: 80px; height: 80px; border-radius: 50%; border: 3px solid #00d4ff; opacity: 0; }
+    .voice-ai.speaking .orb { animation: pulse .6s infinite alternate; }
+    .voice-ai.speaking .ring1 { animation: ring 1.4s infinite; }
+    .voice-ai.speaking .ring2 { animation: ring 1.4s .4s infinite; }
+    .voice-ai.speaking .ring3 { animation: ring 1.4s .8s infinite; }
+    .voice-ai.speaking i { animation: shake .15s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+    @keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(2.6); opacity: 0; } }
+    @keyframes shake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo-mark"><i class="fa-solid fa-volume-high"></i></div>
+      <div>
+        <p class="eyebrow">Text → Voice</p>
+        <h1>Awaaz</h1>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="voice-ai" id="wave">
+        <div class="orb"></div>
+        <div class="ring ring1"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring3"></div>
+        <i class="fa-solid fa-volume-high"></i>
+      </div>
+
+      <label for="textInput">Apna text likhein</label>
+      <textarea id="textInput" placeholder="Yahan apna text type karein... (kisi bhi language mein)" maxlength="3000"></textarea>
+      <div class="char-count" id="charCount">0 / 3000</div>
+
+      <div class="row">
+        <div class="field">
+          <label for="langSelect">Language</label>
+          <select id="langSelect">
+            <option value="hi">Hindi</option>
+            <option value="en">English</option>
+            <option value="mr">Marathi</option>
+            <option value="gu">Gujarati</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="kn">Kannada</option>
+            <option value="bn">Bengali</option>
+            <option value="pa">Punjabi</option>
+            <option value="ur">Urdu</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="ar">Arabic</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="voiceSelect">Choose Voice</label>
+          <select id="voiceSelect">
+  <optgroup label="Hindi">
+    <option value="hi_madhur">Madhur (Male)</option>
+    <option value="hi_swara">Swara (Female)</option>
+  </optgroup>
+  <optgroup label="English - India">
+    <option value="en_prabhat_in">Prabhat (Male)</option>
+    <option value="en_neerja_in">Neerja (Female)</option>
+  </optgroup>
+  <optgroup label="English - US">
+    <option value="en_guy_us">Guy (Male)</option>
+    <option value="en_aria_us">Aria (Female)</option>
+    <option value="en_jenny_us">Jenny (Female)</option>
+  </optgroup>
+  <optgroup label="English - UK">
+    <option value="en_ryan_uk">Ryan (Male)</option>
+    <option value="en_sonia_uk">Sonia (Female)</option>
+  </optgroup>
+</select>
+        </div>
+      </div>
+
+      <button class="generate" id="generateBtn">Voice Generate Karein</button>
+      <div class="status" id="status"></div>
+
+      <div class="result" id="result">
+        <audio id="audioPlayer" controls></audio>
+        <a class="download-btn" id="downloadLink" download>⬇ MP3 Download Karein</a>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <button class="history-toggle-btn" id="historyBtn" type="button">
+        <span>📜 Purani Awaazein Dekhein</span>
+        <span id="historyArrow">▼</span>
+      </button>
+      <div id="historyBox">
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <details>
+      <summary>Yeh app kaise kaam karta hai?</summary>
+      <p>Aap jo text likhte hain, wo backend server ko bhejaa jaata hai. Server usse audio (MP3) mein convert karke wapas bhejta hai. Aap us audio ko yahin sun sakte hain ya apne device par download kar sakte hain.</p>
+    </details>
+  </div>
+
+  <script>
+    const textInput = document.getElementById('textInput');
+    const charCount = document.getElementById('charCount');
+    const generateBtn = document.getElementById('generateBtn');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const downloadLink = document.getElementById('downloadLink');
+    const wave = document.getElementById('wave');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const historyBtn = document.getElementById('historyBtn');
+    const historyBox = document.getElementById('historyBox');
+    const historyArrow = document.getElementById('historyArrow');
+    const historyList = document.getElementById('historyList');
+
+    let historyLoadedOnce = false;
+
+    historyBtn.addEventListener('click', function () {
+      const isOpen = historyBox.classList.toggle('open');
+      historyArrow.textContent = isOpen ? '▲' : '▼';
+      if (isOpen) loadHistory();
+    });
+
+    textInput.addEventListener('input', () => {
+      const len = textInput.value.length;
+      charCount.textContent = `${len} / 3000`;
+      charCount.classList.toggle('warn', len > 2800);
+    });
+
+    generateBtn.addEventListener('click', async () => {
+      const text = textInput.value.trim();
+      if (!text) {
+        status.textContent = 'Pehle kuch text likhein.';
+        status.className = 'status error';
+        return;
+      }
+
+      generateBtn.disabled = true;
+      wave.classList.add('speaking');
+      status.textContent = 'Voice generate ho rahi hai...';
+      status.className = 'status';
+      result.classList.remove('show');
+
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voiceKey: voiceSelect.value })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Kuch galat ho gaya.');
+
+        audioPlayer.src = data.url;
+        downloadLink.href = data.url;
+        downloadLink.download = `awaaz-${Date.now()}.mp3`;
+        result.classList.add('show');
+        status.textContent = 'Ho gaya! Ab sun sakte hain ya download kar sakte hain.';
+        status.className = 'status success';
+
+        if (historyBox.classList.contains('open')) loadHistory();
+      } catch (err) {
+        status.textContent = err.message;
+        status.className = 'status error';
+      } finally {
+        generateBtn.disabled = false;
+        wave.classList.remove('speaking');
+      }
+    });
+
+    audioPlayer.onplay = () => wave.classList.add('speaking');
+    audioPlayer.onended = () => wave.classList.remove('speaking');
+    audioPlayer.onpause = () => wave.classList.remove('speaking');
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/history');
+        const items = await res.json();
+        if (!items.length) {
+          historyList.innerHTML = '<p class="empty-history">Abhi tak koi audio generate nahi hui.</p>';
+          return;
+        }
+        historyList.innerHTML = items.map(item => `
+          <div class="history-item">
+            <p class="history-text">${escapeHtml(item.text)}</p>
+            <p class="history-meta">${escapeHtml(item.voiceLabel)} · ${new Date(item.createdAt).toLocaleString()}</p>
+            <audio controls src="/audio/${item.filename}"></audio>
+            <button class="delete-btn" data-filename="${item.filename}">🗑 Delete</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    historyList.addEventListener('click', async (e) => {
+      if (!e.target.classList.contains('delete-btn')) return;
+      const filename = e.target.dataset.filename;
+      if (!confirm('Is audio ko delete karna hai?')) return;
+      try {
+        await fetch(`/api/history/${filename}`, { method: 'DELETE' });
+        loadHistory();
+      } catch (err) {
+        alert('Delete nahi ho paaya.');
+      }
+    });
+  </script>
+</body>
+
+</html>

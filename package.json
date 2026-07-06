@@ -1,0 +1,13 @@
+{
+  "name": "text-to-voice-app",
+  "version": "1.0.0",
+  "description": "Text se voice (audio) generate karne wala responsive web app - Hindi aur multiple languages support ke saath",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "node-edge-tts": "^1.2.10"
+  }
+}
